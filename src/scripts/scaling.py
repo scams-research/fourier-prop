@@ -54,7 +54,7 @@ LABELS = {}
 
 
 fig = plt.figure(figsize=(fp.PAGE_WIDTH, 2))
-gs = plt.GridSpec(1, 3, figure=fig, wspace=0.45)
+gs = plt.GridSpec(1, 3, figure=fig, wspace=0.5)
 axes = [fig.add_subplot(gs[0, i]) for i in range(3)]
 
 # (a) numerical, varying M
