@@ -45,21 +45,6 @@ ms_name: ms
 # Optimize DAG by removing unnecessary jobs upstream of cache hits?
 optimize_caching: false
 
-# Overleaf sync settings
-overleaf:
-  # Overleaf project ID (blank = disabled)
-  id: 6a43ca6f4beb873b37239f07
-  # Perform sync on GitHub Actions?
-  gh_actions_sync: true
-  # List of files to push to Overleaf
-  push:
-    - src/tex/figures
-    - src/tex/output
-  # List of files to pull from Overleaf
-  pull:
-    - src/tex/ms.tex
-    - src/tex/bib.bib
-
 # Change margin icon colour and position
 margin_icons:
     colors:
