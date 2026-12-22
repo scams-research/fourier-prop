@@ -20,7 +20,8 @@
 \renewcommand{\Im}{\operatorname{Im}}
 
 % If you can, leave this package for last
-\usepackage{showyourwork}
+% \usepackage{showyourwork}
+\providecommand{\script}[1]{}
 \usepackage{hyperref}
 \usepackage[capitalise]{cleveref}
 
@@ -176,6 +177,8 @@ The FT, with uncertainty estimation, for the function
 \end{equation}
 % 
 for $\phi$ uniformly sampled at 50 values on $[0, 2\pi)$ and a \qty{30}{\percent} relative uncertainty, is shown in \cref{fig:compare}.
+This approach is related to the bootstrap~\cite{Efron1979}, but samples are drawn from a multivariate normal distribution with a specified covariance, rather than by resampling the observed data. 
+Where the covariance matrix is not known, it may be estimated by resampling or otherwise, with care taken to account for correlation between observations~\cite{Flyvberg1989, McCluskey2024}.
 %
 \begin{figure*}
     \centering
@@ -186,6 +189,7 @@ for $\phi$ uniformly sampled at 50 values on $[0, 2\pi)$ and a \qty{30}{\percent
     \script{compare.py}
 \end{figure*}
 %
+
 
 \cref{fig:water_pdf} shows the numerical uncertainty propagation applied to the determination of the Faber-Ziman partial structure factors, $A(q)$, from partial pair distribution functions, $g(r)$, taken from a simulation of liquid water. 
 The Faber-Ziman partial structure factor is related to the sine transform, which is equivalent to the negative of the imaginary part of the FT, of $r\left[g\left(r\right) - 1\right]$~\cite{Faber1965}. 
@@ -311,6 +315,13 @@ The symmetry of the output covariance matrix about both diagonals is a consequen
 \end{figure}
 %
 
+The off-diagonal covariance is important when a model is fitted to the transformed data. 
+Neglecting serial correlations can lead to underestimated parameter uncertainties, as has been discussed for Rietveld refinement~\cite{Berar1991}. 
+The sampling interval of the output also influences these correlations. 
+For uncorrelated input of uniform variance, points on the Nyquist grid are uncorrelated, while a finer grid adds no information and introduces correlation between neighbouring points, consistent with observations for the pair distribution function~\cite{Farro2011}. 
+When the input variance is non-uniform, the output is generally correlated even on the Nyquist grid. 
+Using the full covariance matrix in a generalised least-squares fit accounts for these correlations, although a pseudo-inverse or regularisation is necessary where the matrix is singular, for example due to oversampling or estimation from a limited number of observations.
+
 \subsection{Fast Fourier Transform}
 
 The analytical result of \cref{eqn:real,eqn:imag} is a general statement about a linear transformation, and is therefore equally applicable to the FFT. 
@@ -392,8 +403,13 @@ Its statistical error decreases as $\sfrac{1}{\sqrt{M}}$ and its cost is that of
 The analytical route instead exploits the linearity of the transform, propagating the covariance exactly by a change of basis, \cref{eqn:cov}. 
 Written directly this costs $\mathcal{O}(N^3)$, dominated by the matrix products of \cref{eqn:real,eqn:imag} rather than by the transform itself; carrying the covariance through the butterfly stages of the Cooley--Tukey factorisation reduces this to $\mathcal{O}(N^2 \log N)$.
 
-The two approaches allow a trade-off to be made; where $N\gg M$, it may be computationally desirable to use the less accurate numerical approach, whereas when accuracy is paramount, the analytical solution is available. 
-Both routes are available in the \textsc{fourierror}~\cite{FourierrorGithub} Python package. 
+The two approaches allow a trade-off to be made. 
+The numerical approach may be computationally desirable where $N\gg M$ and the samples are inexpensive to draw, for example when the input is uncorrelated. 
+For correlated input, the matrix square root adds an $\mathcal{O}(N^3)$ cost. 
+The analytical approach is exact and avoids both this step and the sampling error. 
+Although demonstrated here for simulation, both approaches apply equally to experimental data, such as the transformation of total-scattering data to a pair distribution function. 
+This requires an input covariance matrix that includes the correlations introduced by data reduction~\cite{Heybrock2023}, in addition to the counting statistics, and constructing such a matrix is an important direction for future work. 
+Both routes are available in the \textsc{fourierror}~\cite{FourierrorGithub} Python package.
 
 \section*{Author Contributions}
 
